@@ -1,0 +1,62 @@
+import React, { useState } from "react";
+
+export default function EmployeeTable() {
+  const initialData = [
+    { name: "Alice", department: "HR", salary: 50000 },
+    { name: "Bob", department: "Engineering", salary: 75000 },
+    { name: "Charlie", department: "Finance", salary: 60000 },
+    { name: "David", department: "Engineering", salary: 80000 },
+    { name: "Eva", department: "Marketing", salary: 55000 },
+  ];
+
+  const [data, setData] = useState(initialData);
+  const [sortConfig, setSortConfig] = useState({ key: null, direction: "asc" });
+
+  const sortBy = (key) => {
+    let direction = "asc";
+    if (sortConfig.key === key && sortConfig.direction === "asc") {
+      direction = "desc";
+    }
+    const sortedData = [...data].sort((a, b) => {
+      if (a[key] < b[key]) return direction === "asc" ? -1 : 1;
+      if (a[key] > b[key]) return direction === "asc" ? 1 : -1;
+      return 0;
+    });
+    setData(sortedData);
+    setSortConfig({ key, direction });
+  };
+
+  return (
+    <div className="p-6">
+      <table className="w-full border border-gray-400 border-collapse text-left">
+        <thead>
+          <tr className="bg-gray-200 cursor-pointer">
+            <th onClick={() => sortBy("name")} className="p-3 border border-gray-400">
+              Name {sortConfig.key === "name" ? (sortConfig.direction === "asc" ? "▲" : "▼") : ""}
+            </th>
+            <th onClick={() => sortBy("department")} className="p-3 border border-gray-400">
+              Department {sortConfig.key === "department" ? (sortConfig.direction === "asc" ? "▲" : "▼") : ""}
+            </th>
+            <th onClick={() => sortBy("salary")} className="p-3 border border-gray-400">
+              Salary {sortConfig.key === "salary" ? (sortConfig.direction === "asc" ? "▲" : "▼") : ""}
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {data.map((emp, index) => (
+            <tr
+              key={index}
+              className={`border border-gray-400 ${
+                index % 2 === 0 ? "bg-white" : "bg-gray-100"
+              } hover:bg-blue-100 transition`}
+            >
+              <td className="p-3 border border-gray-400">{emp.name}</td>
+              <td className="p-3 border border-gray-400">{emp.department}</td>
+              <td className="p-3 border border-gray-400">${emp.salary}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
